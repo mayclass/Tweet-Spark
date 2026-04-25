@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { generateLocalTweets } from "../lib/tweetEngine";
 
 const BMAC_URL = "https://buymeacoffee.com/maybamaniya";
 
@@ -53,20 +54,9 @@ export default function HomePage() {
     setCopiedIndex(-1);
 
     try {
-      const response = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic, referenceText, count: 2 }),
-      });
-
-      if (!response.ok) {
-        const payload = await response.json().catch(() => ({}));
-        throw new Error(payload.error || "Generation failed.");
-      }
-
-      const payload = await response.json();
+      const payload = generateLocalTweets({ topic, referenceText, count: 2 });
       setVariants(payload.variants || []);
-      setGenerationMode(payload.mode === "ai" ? "ai" : "free");
+      setGenerationMode(payload.mode || "free");
     } catch (err) {
       setError(err.message || "Something went wrong.");
     } finally {
